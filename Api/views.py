@@ -14,11 +14,14 @@ from rest_framework.generics import CreateAPIView, ListAPIView, ListCreateAPIVie
 #quizz view
 from .permissions import IsAdmin, Question_Creation_Permission, QuizzPermission
 
+#pagination kelash
+
 
 class QuizView(CreateAPIView):
     queryset = Quiz.objects.all()
     serializer_class = QuizSerializer
     permission_classes = [IsAdmin] 
+   
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
 
@@ -26,10 +29,13 @@ class Get_ALL_QUizzes(ListAPIView):
     queryset = Quiz.objects.all()
     serializer_class =QuizSerializer_Without_Questions
     permission_classes = [IsAdmin]
+    filterset_fields = ['status', 'category','created_by'] 
+    search_fields = ['title', 'description','category__name','created_by__username']  # Allow searching by title and description
 
 class ALL_Quesions_Of_A_Quiz(ListAPIView):
     serializer_class = All_Questions_OF_A_Quizz
     permission_classes = [IsAdmin]
+    filterset_fields = ['single_choice_questions__category', 'multiple_choice_questions__category', 'true_false_questions__category']  # Allow filtering by question categories
 
     def get_queryset(self):
         quiz_id = self.kwargs['pk']
@@ -38,7 +44,8 @@ from rest_framework.generics import RetrieveUpdateDestroyAPIView
 class QuizDetailView(RetrieveUpdateDestroyAPIView):
     queryset = Quiz.objects.all()
     serializer_class = QuizSerializer
-    permission_classes = [QuizzPermission]  # Use the custom permission class
+    permission_classes = [QuizzPermission]
+     # Use the custom permission class
 
 class Create_Single_Choice_Question_View(ListCreateAPIView):
     queryset = SingleChoiceQuestion.objects.all()
@@ -345,7 +352,7 @@ class QuizLeaderBoardView(ListAPIView):
 
     def get_queryset(self):
         quiz_id = self.kwargs.get('pk')
-        return QuizLeaderboard.objects.filter(quiz__id=quiz_id)[:10]
+        return QuizLeaderboard.objects.filter(quiz__id=quiz_id)
 
 from .models import GlobalLeaderboard
 class Get_GLobal_Leadersboard(ListAPIView):
@@ -353,4 +360,28 @@ class Get_GLobal_Leadersboard(ListAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return GlobalLeaderboard.objects.all().order_by('-avg_mark', 'avg_completed_time')
+        return GlobalLeaderboard.objects.all()
+
+
+
+
+#get all single choice questions
+class Get_All_Single_Choice_Questions(ListAPIView):
+    queryset = SingleChoiceQuestion.objects.all()
+    serializer_class = SingleChoiceQuestionSerializer
+    permission_classes = [IsAuthenticated]
+    filterset_fields = ['category', 'created_by'] 
+    search_fields = ['category__name','created_by__username']  # Allow searching by title and description
+
+#get all multiple choice questions
+class Get_All_Multiple_Choice_Questions(ListAPIView):
+    queryset = MultipleChoiceQuestion.objects.all()
+    serializer_class = MultipleChoiceQuestionSerializer
+    permission_classes = [IsAuthenticated]
+    filterset_fields = ['category', 'created_by']  # Allow filtering by category and created_by
+#GEt all True False Questions
+class Get_All_True_False_Questions(ListAPIView):
+    queryset = TrueFalseQuestion.objects.all()
+    serializer_class = TrueFalseQuestionSerializer
+    permission_classes = [IsAuthenticated]
+    filterset_fields = ['category', 'created_by']
