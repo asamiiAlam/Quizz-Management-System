@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'Accounts',
     'Api',
     'django_filters',
+    'Product',
 ]
 
 MIDDLEWARE = [
@@ -147,3 +148,8 @@ REST_FRAMEWORK={
     ],
 
 }
+
+
+#media url
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'

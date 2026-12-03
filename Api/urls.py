@@ -16,10 +16,7 @@ path('multiple-choice-questions/create/', Create_Multiple_Choice_Question_View.a
 path('multiple-choice-questions/<int:pk>/', Create_Multiple_Choice_Question_View_Detail.as_view(), name='multiple-choice-question-detail'),
 path('true-false-questions/create/', Create_True_False_Question_View.as_view(), name='create-true-false-question'),
 path('true-false-questions/<int:pk>/', Create_True_False_Question_View_Detail.as_view(), name='true-false-question-detail'),    
-path(
-    'quizzes/<int:pk>/start/',
-    UserQuizSubmission_Session_View.as_view()
-),
+    
 path(
     'create_session/<int:pk>/',
     UserQuizSubmission_Session_View.as_view(),name='create-session'
