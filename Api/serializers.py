@@ -229,7 +229,7 @@ class UserQuizSubmission_SessionSerializer(serializers.ModelSerializer):
     submitted_at = serializers.DateTimeField(read_only=True)
     deadline = serializers.DateTimeField(read_only=True)
     time_remaining = serializers.SerializerMethodField(read_only=True)
-    complted_time = serializers.FloatField(read_only=True)
+    completed_time = serializers.FloatField(read_only=True)
     all_qustions=All_Questions_OF_A_Quizz_without_Correct_Answers(read_only=True, source='quiz')
     class Meta:
         model = UserQuizSubmission_Session

@@ -3,17 +3,16 @@ from django.utils import timezone
 from django.shortcuts import render
 from rest_framework import serializers
 
-
-
 from .models import MultipleChoiceQuestion, MultipleChoiceQuestion, Quiz, QuizLeaderboard, SingleChoiceQuestion, TrueFalseQuestion, UserQuizSubmission_Session
-from .serializers import All_Questions_OF_A_Quizz, GlobalLeaderboardSerializer, QuizSerializer, QuizSerializer_Without_Questions, SingleChoiceQuestionSerializer,MultipleChoiceQuestionSerializer, TrueFalseQuestionSerializer, UserQuizSubmission_SessionSerializer
+from .serializers import All_Questions_OF_A_Quizz, GlobalLeaderboardSerializer, MultipleChoiceQuestionSerializer2, QuizSerializer, QuizSerializer_Without_Questions, SingleChoiceQuestionSerializer,MultipleChoiceQuestionSerializer, SingleChoiceQuestionSerializer2, TrueFalseQuestionSerializer, TrueFalseQuestionSerializer2, UserQuizSubmission_SessionSerializer
 
 #import ListCreateAPIView
 from rest_framework.generics import CreateAPIView, ListAPIView, ListCreateAPIView
 # Create your views here.
 #quizz view
 from .permissions import IsAdmin, Question_Creation_Permission, QuizzPermission
-
+#import ISAuthenticated
+from rest_framework.permissions import IsAuthenticated
 #pagination kelash
 
 
@@ -50,7 +49,8 @@ class QuizDetailView(RetrieveUpdateDestroyAPIView):
 class Create_Single_Choice_Question_View(ListCreateAPIView):
     queryset = SingleChoiceQuestion.objects.all()
     serializer_class = SingleChoiceQuestionSerializer
-    permission_classes = [Question_Creation_Permission]  # Only admins can create questions
+    permission_classes = [Question_Creation_Permission,IsAuthenticated]
+    filterset_fields = ['category', 'difficulty']  # Only admins can create questions
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
@@ -59,7 +59,7 @@ class Create_Single_Choice_Question_View(ListCreateAPIView):
 class Create_Single_Choice_Question_View_Detail(RetrieveUpdateDestroyAPIView):
     queryset = SingleChoiceQuestion.objects.all()
     serializer_class = SingleChoiceQuestionSerializer
-    permission_classes = [Question_Creation_Permission]  # Only admins can create questions
+    permission_classes = [Question_Creation_Permission,IsAuthenticated]  # Only admins can create questions
 
     def perform_destroy(self, instance):
         if instance.quizzes.exists():
@@ -69,7 +69,8 @@ class Create_Single_Choice_Question_View_Detail(RetrieveUpdateDestroyAPIView):
 class Create_Multiple_Choice_Question_View(ListCreateAPIView):
     queryset = MultipleChoiceQuestion.objects.all()
     serializer_class = MultipleChoiceQuestionSerializer
-    permission_classes = [Question_Creation_Permission]  # Only admins can create questions
+    permission_classes = [Question_Creation_Permission,IsAuthenticated]
+    filterset_fields = ['category', 'difficulty']  # Only admins can create questions
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
@@ -77,7 +78,7 @@ class Create_Multiple_Choice_Question_View(ListCreateAPIView):
 class Create_Multiple_Choice_Question_View_Detail(RetrieveUpdateDestroyAPIView):
     queryset = MultipleChoiceQuestion.objects.all()
     serializer_class = MultipleChoiceQuestionSerializer
-    permission_classes = [Question_Creation_Permission]  # Only admins can create questions
+    permission_classes = [Question_Creation_Permission,IsAuthenticated]  # Only admins can create questions
 
     def perform_destroy(self, instance):
         if instance.quizzes.exists():
@@ -87,14 +88,14 @@ class Create_Multiple_Choice_Question_View_Detail(RetrieveUpdateDestroyAPIView):
 class Create_True_False_Question_View(ListCreateAPIView):
     queryset = TrueFalseQuestion.objects.all()
     serializer_class = TrueFalseQuestionSerializer
-    permission_classes = [Question_Creation_Permission]  # Only admins can create questions
+    permission_classes = [Question_Creation_Permission,IsAuthenticated]  # Only admins can create questions
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
 class Create_True_False_Question_View_Detail(RetrieveUpdateDestroyAPIView):
     queryset = TrueFalseQuestion.objects.all()
     serializer_class = TrueFalseQuestionSerializer
-    permission_classes = [Question_Creation_Permission]  # Only admins can create questions
+    permission_classes = [Question_Creation_Permission,IsAuthenticated]  # Only admins can create questions
 
     def perform_destroy(self, instance):
         if instance.quizzes.exists():
@@ -368,7 +369,7 @@ class Get_GLobal_Leadersboard(ListAPIView):
 #get all single choice questions
 class Get_All_Single_Choice_Questions(ListAPIView):
     queryset = SingleChoiceQuestion.objects.all()
-    serializer_class = SingleChoiceQuestionSerializer
+    serializer_class = SingleChoiceQuestionSerializer2 
     permission_classes = [IsAuthenticated]
     filterset_fields = ['category', 'created_by'] 
     search_fields = ['category__name','created_by__username']  # Allow searching by title and description
@@ -376,12 +377,12 @@ class Get_All_Single_Choice_Questions(ListAPIView):
 #get all multiple choice questions
 class Get_All_Multiple_Choice_Questions(ListAPIView):
     queryset = MultipleChoiceQuestion.objects.all()
-    serializer_class = MultipleChoiceQuestionSerializer
+    serializer_class = MultipleChoiceQuestionSerializer2
     permission_classes = [IsAuthenticated]
     filterset_fields = ['category', 'created_by']  # Allow filtering by category and created_by
 #GEt all True False Questions
 class Get_All_True_False_Questions(ListAPIView):
     queryset = TrueFalseQuestion.objects.all()
-    serializer_class = TrueFalseQuestionSerializer
+    serializer_class = TrueFalseQuestionSerializer2
     permission_classes = [IsAuthenticated]
     filterset_fields = ['category', 'created_by']
